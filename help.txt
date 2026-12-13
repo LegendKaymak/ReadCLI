@@ -1,0 +1,18 @@
+ReadCLI   /   By LegendKaymak
+
+KİTAPLIK
+  ↑ ↓       Kitap seç      Enter     Oku veya devam et
+  A         Dosya aktar    /         Başlık ara
+  F         Yıldız ekle veya kaldır
+  S         Favorileri göster veya tümüne dön
+  Esc       Başlık aramasını temizle
+
+OKUMA
+  ← →       Sayfa değiştir    Boşluk    İleri
+  Home/End  İlk/son sayfa     G         Sayfaya git
+  /         Metinde ara       N         Sonraki sonuç
+  B         Notlu ayraç ekle  M         Ayraç aç veya sil
+  K / Esc   Kitaplığa dön
+
+T tema değiştirir. + ve - satır genişliğini ayarlar.
+Q çıkış yapar. Okuma konumu otomatik kaydedilir.
