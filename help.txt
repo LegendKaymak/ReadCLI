@@ -5,6 +5,7 @@ KİTAPLIK
   A         Dosya aktar    /         Başlık ara
   F         Yıldız ekle veya kaldır
   S         Favorileri göster veya tümüne dön
+  P         Portreyi göster veya kapat
   Esc       Başlık aramasını temizle
 
 OKUMA
@@ -12,7 +13,8 @@ OKUMA
   Home/End  İlk/son sayfa     G         Sayfaya git
   /         Metinde ara       N         Sonraki sonuç
   B         Notlu ayraç ekle  M         Ayraç aç veya sil
+  Z         Odak modunu aç veya kapat
   K / Esc   Kitaplığa dön
 
-T tema değiştirir. + ve - satır genişliğini ayarlar.
++ ve - satır genişliğini ayarlar.
 Q çıkış yapar. Okuma konumu otomatik kaydedilir.

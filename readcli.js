@@ -10,7 +10,7 @@ if(!process.env.READCLI_HOME && !fs.existsSync(home) && fs.existsSync(path.join(
 }
 fs.mkdirSync(home,{recursive:true})
 const file=path.join(home,'library.json')
-const db=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{books:[],width:72,theme:0}
+const db=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{books:[],width:72}
 function save(){
   fs.writeFileSync(file+'.tmp',JSON.stringify(db),{mode:0o600})
   fs.renameSync(file+'.tmp',file)
@@ -39,8 +39,8 @@ if(args.includes('--list')||!input.isTTY||!out.isTTY){
   db.books.forEach(b=>console.log(b.progress+'%  '+b.title))
   process.exit()
 }
-const themes=[['Lagün',36,33],['Kehribar',33,32],['Leylak',35,36],['Sade',0,0]]
-const paint=(s,i=1)=>db.theme===3||process.env.NO_COLOR?s:'\x1b[1;'+themes[db.theme][i]+'m'+s+'\x1b[0m'
+const mono='\x1b[0;97;40m'
+const paint=(s,i)=> (i===3?'\x1b[7m':'\x1b[1m')+s+mono
 const width=()=>Math.max(12,Math.min(db.width,out.columns-4))
 const height=()=>Math.max(2,out.rows-9)
 const list=()=>db.books.filter(b=>(!stars||b.star)&&lower(b.title).includes(lower(filter)))
@@ -85,38 +85,171 @@ function openBook(b){
   selected=0
   layout();book.progress=Math.round(100*(page+1)/pages());save()
 }
+// Three hand-sized cuts keep the crest, eye and beak sharp on smaller terminals.
+const portraits=[
+  `       ▀▀██▄▄▄
+           ▀▀████▄▄▄
+               ▀▀█████▄▄
+  ▀▀▀██▄▄▄▄        ▀██████▄
+       ▀▀█████▄▄     ▀██████▄
+           ▀██████▄    ▀██████▄
+              ▀██████▄   ▀███▓██▄
+ ▀▀▀██▄▄▄▄      ▀███▓██▄  ▐███▓███▄
+      ▀▀█████▄▄   ▀███▓██▄ ████▓████▄
+          ▀██████▄▄▄████▓█████████████▄▄
+             ▀███▓▓███████████████████████▄▄
+              ▄██████████████████████████████▄
+            ▄██▓▓▓█████████████████████████████▄
+           ▄██▓▓████████████████████▓▀▀▀▀▀▓██████▄
+          ▄██▓▓███████████████████▓▀  ▄██▄ ▀▓█████▄
+          ██▓▓███████████████████▓▌   ▀██▀  ▐▓█████
+         ▐█▓▒▓███████████████████▓▌ ░▄      ▐▓█████▌
+         ██▒▓▓██████▓▓▓▓▓▓████████▓▄ ▀     ▄▓███▀▀▀▀▀▄▄▄
+         ██▒▓▓███▓▀░░░░░░░░▀▓███████▓▄▄▄▄▄▓███▀ ▄██▓▓▓████▄
+         ██▒▓▓██▀░░▒▒▒▒▒▒▒▒░░▀███████████████▀ ▓█▀▀ ▒▒▒▓▓██▄
+        ▐██▒▓▓█▌░▒▒▓▓▓▓▓▓▓▒▒░░▐█████████████▌ ▐█▓▄▄▒▒░░░▒▓██▌
+        ▐█▓▒▓▓█▌░▒▒▒▓▓▓▓▓▒▒▒░░▐█████████████▌ ▐▓▒▒░░░░░░░▒▓██
+        ██▓▒▒▓██▄░░░▒▒▒▒▒▒░░░▄███████████████▄ ▀▀▀▀▀▄▄▄░░▒▓██
+       ▐██▓▒▒▓▓██▓▄░░░░░░░░▄▓█████████████████ ▄▓▓▒▒▄  ▀▄░▓█▌
+       ██▓▒░▒▒▓▓████▓▓▓▓▓▓████████████████████ ▐█▓▒▀    ▐▓█▀
+      ▄██▒░░░▒▒▓▓▓███████████████████████████▀  ▀▀      ▀▀
+     ▄██▒░░▒░░░▒▒▓▓▓▓▀▀███████████████████▓▀
+    ▄██▒░▒▓▓▒░░░░▀▓▓▓▓▄▄▄▀▀▀███████████▓▓▀
+   ▄██▒▒▓█▀▀▀▓▓▒░░░░▀▀▓▓▓▓▓▄▄▄▄▀▀▀▀▓▓▓▒▀
+  ▄██▓▓█▀ ▄▄  ▀▀▓▓▒░░░░░▀▀▀▓▓▓▓▓▓▓▒▒▒▀
+ ▄████▀▄▓▓▀▀▓▓▄  ▀▀▓▓▒▒░░░░░░░░▒▒▒▒▀
+▐███▀▄▓▀ ▄▄▄ ▀▓▓▄▄  ▀▀▓▓▒▒░░░░▒▒▒▀
+ ██▄▓▀ ▄▓▓▀▀▓▓▄▄▀▀▓▓▄▄  ▀▀▓▓▒▒▒▀
+  ▀▀▄▄▓▓▀      ▀▀▀▄▄▀▀▓▓▄▄ ▀▀▀
+                    ▀▀▀▀▀▀▀`,
+  `    ▀▀██▄▄
+        ▀███▄▄
+ ▀▀██▄▄   ▀████▄
+    ▀███▄▄  ▀████▄
+▀▀▄▄▄  ▀███▄ ▐██▓██▄
+   ▀███▄▄████████████▄▄
+      ▀█▓████████████████▄
+      ▄█▓██████████▀▀▀▀████▄
+     ▐█▓██████████  ▀█  ████▌
+     █▓█████▓▓▓▓██▄    ▄██▀▀▀▄▄
+     █▓██▀░▒▒▒▒░▀████████ ▄▀▀▓██▄
+    ▐█▓█▌░▒▓▓▓▒░▐███████▌ ▓▄▄░░▓█▌
+    ██▒▓█▄░▒▒▒░▄█████████ ▀▀▀▀▄░██
+    █▓░▒▓████████████████ ▐▓▀  ▐█▀
+   ▄█▒░░▒▓▓████████████▀   ▀   ▀
+  ▄█▓▒▒░░▀▓▓▀▀██████▓▀
+ ▄█▓▀▀▓▓▒░░▀▀▓▄▄▄▓▓▀
+▐█▀▄▓▄ ▀▀▓▒░░░░▒▒▀
+ █▓▀ ▀▓▓▄▄▀▀▓▒▒▀
+  ▀     ▀▀▀▀▀▀`,
+  `  ▀██▄▄
+▀▄▄  ▀██▄
+  ▀██▄ ▀██▄
+▀▄▄▄▀███████▄
+   ▀█████▀▀███▄
+  ▐█▓███▌ ▀ ▐██▄
+  ██▀░░▀█▄▄▄█ ▄▓█▄
+  █▌▒▓▓░▐███▌ ▀▀▄█
+ ▐█▓▄░░▄█████ ▀ ▐▀
+ █▓░▓██████▀
+▄█▀▓▒▀▀▓▓▀
+▀▄▀ ▀▀▀▀`
+].map(s=>{
+  const rows=s.split('\n')
+  return {rows,width:Math.max(...rows.map(r=>r.length))}
+})
+function portraitFor(cols,rows){
+  return portraits.find(p=>p.width<=cols && p.rows.length<=rows)
+}
+let gallery=false
+let focus=false
+const logo=(()=>{
+  try{
+    const file=path.join(home,'logo.txt')
+    if(fs.statSync(file).size>4096)return []
+    return fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/).slice(0,6)
+      .map(s=>s.replace(/[^ -~░▒▓█▀▄▌▐]/g,' '))
+  }catch{return []}
+})()
 function draw(){
-  const w=width(),h=height(),pad=' '.repeat(Math.max(0,Math.floor((out.columns-w)/2)))
-  let lines=[]
-  const line=(s='',c=0)=>lines.push(pad+(c?paint(clip(s,w),c):clip(s,w)))
-  line('✦  ReadCLI   /   By LegendKaymak',1)
-  line('─'.repeat(w),1)
-  if(book){
-    line((page+1)+' / '+pages()+'   ·   '+book.title,2)
+  const avail=out.columns-4
+  const portrait=book ? null : portraitFor(gallery?avail:avail-36,out.rows-1)
+  const solo=gallery && !!portrait
+  if(!solo)gallery=false
+  const gap=portrait&&!solo ? portrait.width+3 : 0
+  const w=book?width():solo?portrait.width:Math.max(12,Math.min(78,avail-gap))
+  const h=height(),pad=' '.repeat(Math.max(0,Math.floor((out.columns-w-gap)/2)))
+  const lines=[]
+  const line=(s='',c=0)=>lines.push(c?paint(clip(s,w),c):clip(s,w))
+  const pair=(left,right)=>{
+    const n=w-Array.from(right).length
+    if(n<5)return clip(left,w)
+    const a=clip(left,n-2)
+    return a+' '.repeat(n-Array.from(a).length)+right
+  }
+  const rule='─'.repeat(w)
+  if(solo){
+    const margin=Math.floor((out.rows-1-portrait.rows.length)/2)
+    for(let i=0;i<margin;i++)line()
+    for(const row of portrait.rows)line(row)
+    if(lines.length<out.rows-1)line('P  Geri')
+  }else if(book){
+    const ratio=(page+1)/pages(),p=(page+1)+' / '+pages()
+    line()
+    line(focus?'':pair(book.title,p),1)
+    line(focus?'':rule)
     line()
     for(let i=0;i<h;i++){
       const r=rows[page*h+i]
-      line(r?.text||'',r&&hit>=r.pos&&hit<r.pos+r.text.length?2:0)
+      line(r?.text||'',r&&hit>=r.pos&&hit<r.pos+r.text.length?3:0)
     }
-    const done=Math.round((page+1)/pages()*Math.max(1,w-23))
-    line('━'.repeat(done)+'┄'.repeat(Math.max(0,w-23-done))+'  '+Math.round(100*(page+1)/pages())+'%  ·  '+Math.ceil(book.words*(1-(page+1)/pages())/220)+' dk',1)
-    line('← → Sayfa   / Ara   N Sonraki   G Git   B Ayraç   M Liste')
-    line('K Kitaplık   T Tema   +/- Genişlik   ? Yardım   Q Çık')
-  }else{
-    const count=h
-    const a=list(),start=Math.floor(selected/count)*count
-    line((stars?'Favoriler':'Kitaplık')+'  ·  '+a.length+' eser   '+(filter?'Ara: '+filter:themes[db.theme][0]),2)
     line()
+    const remaining=Math.ceil(book.words*(1-ratio)/220)
+    const stats=Math.round(ratio*100)+'%  ·  '+(remaining?remaining+' dk kaldı':'Son sayfa')
+    const size=Math.max(1,w-stats.length-3),done=Math.round(ratio*size)
+    line(focus?'':pair('━'.repeat(done)+'─'.repeat(size-done),stats))
+    line(focus?'':w>=60?'← → Sayfa    / Ara    B Ayraç    Z Odak    K Kitaplık    ? Yardım':'← → Sayfa   Z Odak   K Geri   ?')
+  }else{
+    const a=list(),b=a[selected]
+    const logoWidth=Math.max(0,...logo.map(s=>s.length))
+    if(logoWidth && logoWidth<=w && h>=logo.length+3){
+      const margin=' '.repeat(Math.floor((w-logoWidth)/2))
+      for(const s of logo)line(margin+s)
+      line(pair('ReadCLI','By LegendKaymak'))
+    }else if(portrait){
+      line()
+      line(pair('ReadCLI','By LegendKaymak'),1)
+    }else if(h>=7 && w>=42){
+      line('   ____  ____')
+      line(pair('  /    \\/    \\    ReadCLI','By LegendKaymak'),1)
+      line('  \\____/\\____/')
+    }else line(pair('ReadCLI','By LegendKaymak'))
+    line()
+    line(pair((stars?'FAVORİLER':'KİTAPLIK')+(filter?'  /  '+filter:''),a.length+' eser'),1)
+    line(rule)
+    const count=Math.max(1,out.rows-lines.length-7)
+    const start=Math.floor(selected/count)*count
     for(let i=start;i<start+count;i++){
-      const b=a[i]
-      line(b?(i===selected?'❯ ':'  ')+(b.star?'★ ':'  ')+String(b.progress).padStart(3)+'%   '+b.title:'',i===selected?1:0)
+      const item=a[i]
+      if(!item){line(!a.length&&i===0?'  Eser bulunamadı.  A Aktar  ·  Esc Aramayı temizle':'');continue}
+      const label=(item.star?' ★  ':'    ')+item.title
+      const percent=item.progress+'%'
+      const meter=w<48?'':'  '+ '■'.repeat(Math.round(item.progress/10)).padEnd(10,'·')
+      line(pair(label,percent+meter+'  '),i===selected?3:0)
     }
-    line('─'.repeat(w),1)
-    line('↑ ↓ Seç   Enter Oku   A Aktar   / Ara   F Favori   S Filtre')
-    line('T Tema   +/- Genişlik   ? Yardım   Q Çık')
+    line(rule)
+    line(b?pair(b.words.toLocaleString('tr-TR')+' kelime   ·   '+b.marks.length+' ayraç',(selected+1)+' / '+a.length):'')
+    line()
+    line(w>=56?'↑ ↓ Seç    Enter Oku    A Aktar    / Ara    F Favori':'↑↓ Seç   Enter Oku   A Aktar   / Ara')
+    line(w>=44?'S Favoriler    P Portre    ? Yardım    Q Çık':'S Filtre  P Portre  ? Yardım  Q Çık')
   }
-  line(notice||' ',2)
-  out.write('\x1b[2J\x1b[H'+lines.join('\r\n'))
+  if(!solo)line(notice||' ',2)
+  const top=gap?Math.floor((lines.length-portrait.rows.length)/2):0
+  const frame=lines.map((s,i)=>{
+    const left=gap?(portrait.rows[i-top]||'').padEnd(gap):''
+    return pad+left+s
+  })
+  out.write(mono+'\x1b[2J\x1b[H'+frame.join('\r\n'))
   notice=''
 }
 let busy=false
@@ -139,11 +272,16 @@ function search(){
 function quit(){out.write('\x1b[0m\x1b[?25h\x1b[?1049l');process.exit()}
 async function handle(k){
   if(k==='q')quit()
+  if(gallery){gallery=false;return}
+  if(!book && k==='p'){
+    gallery=!!portraitFor(out.columns-4,out.rows-1)
+    if(!gallery)notice='Portre için pencereyi büyüt'
+    return
+  }
   if(k==='?'){
-    out.write('\x1b[2J\x1b[H'+fs.readFileSync(path.join(__dirname,'help.txt'),'utf8'))
+    out.write(mono+'\x1b[2J\x1b[H'+fs.readFileSync(path.join(__dirname,'help.txt'),'utf8'))
     await ask('Dönmek için Enter');return
   }
-  if(k==='t'){db.theme=(db.theme+1)%themes.length;save();return}
   if(k==='+'||k==='-'){
     db.width=Math.min(120,Math.max(36,db.width+(k==='+'?4:-4)))
     if(book)layout()
@@ -163,6 +301,7 @@ async function handle(k){
     }
     return
   }
+  if(k==='z'){focus=!focus;return}
   if(['k','escape','backspace'].includes(k)){book=null;rows=body=null;return}
   if(['return','right','space','down','pagedown'].includes(k))go(page+1)
   if(['left','up','pageup'].includes(k))go(page-1)
@@ -182,7 +321,7 @@ async function handle(k){
   }
   if(k==='m'){
     if(!book.marks.length){notice='Henüz ayraç yok';return}
-    out.write('\x1b[2J\x1b[H'+book.marks.map((m,i)=>(i+1)+' · '+m.label).join('\r\n'))
+    out.write(mono+'\x1b[2J\x1b[H'+book.marks.map((m,i)=>(i+1)+' · '+m.label).join('\r\n'))
     const n=Number(await ask('Ayraç numarası, silmek için eksi numara'))
     if(Number.isInteger(n)&&book.marks[Math.abs(n)-1]){
       if(n<0){book.marks.splice(-n-1,1);save()}

@@ -25,7 +25,7 @@ A tuşuna basıp dosyanın tam yolunu yapıştır ve Enter'a bas. Birden fazla k
     node readcli.js "roman.txt" "öyküler.docx" "kitap.epub"
     node readcli.js --list
 
-Tuşlar için ? tuşuna bas veya help.txt dosyasını aç. En az 76 × 23 boyutunda UTF-8 terminal önerilir. Dar ekranlarda menü sonları kesilebilir. Tema için T, renksiz kullanım için Sade temasını seç. Kalan süre dakikada 220 kelime üzerinden yaklaşık hesaplanır. Yüzde, ekrandaki sayfanın sonunu gösterir. Kitaplıkta ilerleme kitabı açtığında ve sayfa değiştirdiğinde güncellenir.
+Tuşlar için ? tuşuna bas veya help.txt dosyasını aç. En az 76 × 23 boyutunda UTF-8 terminal önerilir. Dar ekranlarda menü sonları kesilebilir. Arka plan siyah, yazılar beyazdır. Kalan süre dakikada 220 kelime üzerinden yaklaşık hesaplanır. Yüzde, ekrandaki sayfanın sonunu gösterir. Kitaplıkta ilerleme kitabı açtığında ve sayfa değiştirdiğinde güncellenir.
 
 ## Kitaplar ve gizlilik
 TXT ve MD düz metin olarak okunur. HTML, HTM, FB2, DOCX ve DRM korumasız EPUB dosyalarından temel metin çıkarılır. Karmaşık düzenler, resimler, dipnotlar ve bazı özel biçimler kaybolabilir. PDF desteklenmez. UTF-8 önerilir. Windows-1254 ve UTF-16 LE (BOM) desteği vardır. Dosya başına 32 MiB sınır vardır. Yalnızca güvendiğin kitapları aç.
@@ -36,3 +36,8 @@ Test için node test.js çalıştır.
 
 
 İlk açılışta .readcli henüz yoksa eski .pagehaven kitaplığı otomatik olarak kopyalanır.
+
+## Görünüm
+Sultan papağanı kitaplıkta pencere boyutuna göre üç farklı boyutta görünür. 101 × 36 ve üzeri bir terminalde özgün çizim kitaplığın yanındadır. P tuşuyla portreyi tek başına görüntüleyebilirsin. Bu görünümde özgün çizim için 65 × 36 yeterlidir. Geri dönmek için tekrar P tuşuna bas. Kitabı açtığında çizim gizlenir.
+
+Okurken Z ile odak modunu açıp kapat. Kendi ASCII logonu kullanmak için kullanıcı klasöründeki .readcli dizinine logo.txt kaydet. En fazla 6 satır ve 60 sütun önerilir. 
