@@ -85,20 +85,11 @@ function openBook(b){
   selected=0
   layout();book.progress=Math.round(100*(page+1)/pages());save()
 }
-const portrait=fs.readFileSync(path.join(__dirname,'tiel.txt'),'utf8').trimEnd().split(/\r?\n/)
 function draw(){
   const w=width(),h=height(),pad=' '.repeat(Math.max(0,Math.floor((out.columns-w)/2)))
   let lines=[]
   const line=(s='',c=0)=>lines.push(pad+(c?paint(clip(s,w),c):clip(s,w)))
-  const showBird=!book && h>=11 && w>=36
-  if(showBird){
-    const labels=['','','ReadCLI','By LegendKaymak','','','', '']
-    const indent=' '.repeat(Math.max(0,Math.floor((w-36)/2)))
-    portrait.forEach((part,i)=>{
-      const bird=part.padEnd(21).split(/(\(@\))/).map(s=>paint(s,s==='(@)'?1:2)).join('')
-      lines.push(pad+indent+bird+paint(labels[i],i===2?1:2))
-    })
-  }else line('✦  ReadCLI   /   By LegendKaymak',1)
+  line('✦  ReadCLI   /   By LegendKaymak',1)
   line('─'.repeat(w),1)
   if(book){
     line((page+1)+' / '+pages()+'   ·   '+book.title,2)
@@ -112,7 +103,7 @@ function draw(){
     line('← → Sayfa   / Ara   N Sonraki   G Git   B Ayraç   M Liste')
     line('K Kitaplık   T Tema   +/- Genişlik   ? Yardım   Q Çık')
   }else{
-    const count=h-(showBird?portrait.length-1:0)
+    const count=h
     const a=list(),start=Math.floor(selected/count)*count
     line((stars?'Favoriler':'Kitaplık')+'  ·  '+a.length+' eser   '+(filter?'Ara: '+filter:themes[db.theme][0]),2)
     line()

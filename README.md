@@ -9,14 +9,7 @@
 </div>
 
 ```text
-                \\  \\
-                 \\  \\_
-                  \\    '-.      ReadCLI
-                 /     o  \     By LegendKaymak
-                |  (@)   .->
-                |        \/
-               /   .    /
-              /   /    /
+✦  ReadCLI   /   By LegendKaymak
 ────────────────────────────────────────────────────────────
 Kitaplık  ·  1 eser   Lagün
 

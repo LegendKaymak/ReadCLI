@@ -36,7 +36,7 @@ async function test(){
   let screen=''
   out.write=s=>{screen+=s;return true}
   require('./readcli')
-  assert(screen.includes('(@)') && screen.includes('By LegendKaymak'))
+  assert(screen.includes('ReadCLI') && screen.includes('By LegendKaymak'))
   const key=async name=>{screen='';input.emit('keypress','',{name});await new Promise(r=>setImmediate(r))}
   await key('f');await key('return');assert.match(screen,/SON SEFER/)
   await key('right')
